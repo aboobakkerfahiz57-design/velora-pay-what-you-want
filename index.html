@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>VELORA | Pay What You Want</title>
+<meta name="description" content="Discover Velora Digital and Velora Tap. Choose any service and decide what you want to pay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --black:#101010;
+  --dark:#171717;
+  --gold:#d6ad61;
+  --gold2:#f1d49a;
+  --white:#fff;
+  --muted:#a6a6a6;
+  --bg:#f7f6f2;
+  --line:#e9e5dc;
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--black);
+  background:var(--bg);
+  line-height:1.6;
+}
+button,input,select,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}
+.container{width:min(1160px,92%);margin:auto}
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
+.section{padding:85px 0}
+.section-heading{text-align:center;margin-bottom:42px}
+.section-heading h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(30px,5vw,45px);
+  margin-bottom:10px;
+}
+.section-heading p{color:#777}
+.eyebrow{
+  color:#a77b2e;font-weight:800;letter-spacing:3px;
+  text-transform:uppercase;font-size:11px;
+}
+.btn{
+  border:0;border-radius:50px;padding:13px 23px;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;font-weight:800;cursor:pointer;transition:.2s;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-gold{background:var(--gold);color:#171717}
+.btn-dark{background:var(--black);color:white}
+.btn-outline{border:1px solid var(--gold);color:var(--gold);background:transparent}
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(16,16,16,.97);color:white;
+  border-bottom:1px solid #333;
+  backdrop-filter:blur(12px);
+}
+.nav{
+  min-height:76px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;
+}
+.logo{font-size:29px;font-weight:800;letter-spacing:2px}
+.logo span{color:var(--gold)}
+.logo small{display:block;font-size:9px;letter-spacing:5px;text-align:center}
+.nav-links{display:flex;align-items:center;gap:25px;font-size:13px}
+.nav-links a:hover{color:var(--gold)}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:26px;cursor:pointer}
+.hero{
+  position:relative;overflow:hidden;
+  color:white;background:
+  radial-gradient(ellipse at 80% 20%,rgba(214,173,97,.19),transparent 40%),
+  linear-gradient(135deg,#101010,#202020 65%,#111);
+  padding:100px 0 90px;
+}
+.hero:before{
+  content:"";position:absolute;width:420px;height:420px;
+  border:1px solid rgba(214,173,97,.25);
+  border-radius:50%;right:-180px;top:-150px;
+}
+.hero-content{position:relative;z-index:1;max-width:850px}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px,8vw,88px);
+  line-height:1.06;margin:20px 0;
+}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d1d1d1;font-size:17px;max-width:630px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:13px;margin-top:30px}
+.hero-note{font-size:12px!important;margin-top:22px;color:#aaa!important}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:15px;margin-top:60px;max-width:700px;
+}
+.hero-stat{border-left:2px solid var(--gold);padding-left:15px}
+.hero-stat strong{font-size:27px;display:block;color:var(--gold)}
+.hero-stat span{font-size:12px;color:#bbb}
+.service-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+}
+.service-card{
+  background:white;border:1px solid var(--line);
+  border-radius:var(--radius);padding:25px;
+  transition:.25s;cursor:pointer;
+}
+.service-card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.service-icon{font-size:31px;margin-bottom:13px}
+.service-card h3{font-size:17px;margin-bottom:7px}
+.service-card p{font-size:13px;color:#777}
+.service-tag{
+  display:inline-block;font-size:10px;font-weight:800;
+  letter-spacing:1px;color:#96702f;margin-bottom:10px;
+}
+.dark-section{background:var(--black);color:white}
+.dark-section .section-heading p{color:#aaa}
+.steps{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+}
+.step{
+  background:#1d1d1d;border:1px solid #333;
+  padding:24px;border-radius:var(--radius);
+}
+.step-number{color:var(--gold);font-size:30px;font-weight:800}
+.step h3{margin:12px 0 6px;font-size:16px}
+.step p{color:#aaa;font-size:13px}
+.wall-controls{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px;
+}
+.wall-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:17px;
+}
+.customer-card{
+  background:white;border:1px solid var(--line);
+  padding:20px;border-radius:var(--radius);
+}
+.customer-top{display:flex;align-items:center;gap:13px}
+.avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:#eee;object-fit:cover;
+}
+.customer-name{font-weight:800}
+.customer-service{font-size:12px;color:#888}
+.customer-amount{
+  font-size:25px;font-weight:800;color:#9b722f;margin-top:15px;
+}
+.customer-date{font-size:11px;color:#999}
+.empty-wall{
+  text-align:center;padding:55px 20px;
+  border:1px dashed #cfc6b5;border-radius:var(--radius);
+  color:#888;background:white;
+}
+.form-section{background:#efede7}
+.form-wrap{
+  display:grid;grid-template-columns:.8fr 1.2fr;
+  background:white;border-radius:24px;overflow:hidden;
+  box-shadow:0 15px 50px rgba(0,0,0,.06);
+}
+.form-info{
+  background:#151515;color:white;padding:40px;
+}
+.form-info h2{
+  font-family:'Playfair Display',serif;
+  font-size:35px;margin:15px 0;
+}
+.form-info p{color:#bbb;font-size:14px}
+.contact-item{margin-top:23px;font-size:14px}
+.form-content{padding:40px}
+.form-content h3{font-size:23px;margin-bottom:20px}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px}
+.field input,.field select,.field textarea{
+  width:100%;padding:13px 14px;border:1px solid #ddd;
+  border-radius:10px;background:#fff;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px #d6ad6122;
+}
+.field textarea{min-height:100px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.consent{display:flex;gap:10px;font-size:12px;color:#666;margin:18px 0}
+.consent input{width:auto}
+.status{font-size:13px;margin-top:15px;min-height:22px}
+.faq-grid{max-width:800px;margin:auto}
+details{
+  padding:18px 0;border-bottom:1px solid var(--line);
+}
+summary{cursor:pointer;font-weight:800}
+details p{padding-top:10px;color:#777;font-size:14px}
+footer{background:#101010;color:white;padding:55px 0 25px}
+.footer-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;
+}
+footer p,footer a{font-size:13px;color:#aaa}
+footer h4{margin-bottom:14px;color:var(--gold)}
+.footer-links{display:grid;gap:9px}
+.footer-bottom{
+  border-top:1px solid #333;margin-top:35px;padding-top:20px;
+  color:#888;font-size:11px;display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.floating-whatsapp{
+  position:fixed;right:20px;bottom:20px;z-index:60;
+  width:57px;height:57px;border-radius:50%;
+  background:#20bd65;color:white;display:grid;place-items:center;
+  font-size:26px;box-shadow:0 5px 20px #0003;
+}
+.modal{
+  position:fixed;inset:0;background:#000a;z-index:100;
+  display:none;place-items:center;padding:20px;
+}
+.modal.open{display:grid}
+.modal-content{
+  background:white;border-radius:18px;padding:30px;
+  max-width:500px;width:100%;max-height:85vh;overflow:auto;
+}
+.modal-close{float:right;border:0;background:none;font-size:25px;cursor:pointer}
+.small{font-size:11px;color:#888}
+@media(max-width:800px){
+ .nav-links{
+   display:none;position:absolute;top:76px;left:0;right:0;
+   background:#111;padding:25px;flex-direction:column;align-items:flex-start;
+ }
+ .nav-links.open{display:flex}
+ .menu-btn{display:block}
+ .service-grid,.wall-grid{grid-template-columns:repeat(2,1fr)}
+ .steps{grid-template-columns:repeat(2,1fr)}
+ .form-wrap{grid-template-columns:1fr}
+ .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ .section{padding:60px 0}
+ .hero{padding:75px 0}
+ .hero-stats{grid-template-columns:1fr 1fr}
+ .service-grid,.wall-grid,.steps{grid-template-columns:1fr}
+ .form-row{grid-template-columns:1fr;gap:0}
+ .form-content,.form-info{padding:25px}
+ .footer-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="#home">VEL<span>O</span>RA
+   <small>DIGITAL & TAP</small>
+  </a>
+  <nav class="nav-links" id="navLinks">
+   <a href="#home">Home</a>
+   <a href="#services">Services</a>
+   <a href="#how">How It Works</a>
+   <a href="#wall">Customer Wall</a>
+   <a href="#enquiry">Get Started</a>
+   <a href="#contact">Contact</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="container hero-content">
+  <div class="eyebrow">VELORA DIGITAL + VELORA TAP</div>
+  <h1>PAY WHAT<br><span>YOU WANT.</span></h1>
+  <p>
+   Need a website, business branding, digital marketing,
+   NFC cards or QR solutions? Choose any service from Velora
+   and tell us what you want to pay.
+  </p>
+  <div class="hero-actions">
+   <a class="btn btn-gold" href="#enquiry">Explore & Enquire →</a>
+   <a class="btn btn-outline" href="#services">Explore Services</a>
+  </div>
+  <p class="hero-note">No fixed service price. Every request is reviewed and agreed before work begins.</p>
+
+  <div class="hero-stats">
+   <div class="hero-stat"><strong id="totalCustomers">—</strong><span>Verified customers</span></div>
+   <div class="hero-stat"><strong id="totalPayments">—</strong><span>Verified payments</span></div>
+   <div class="hero-stat"><strong>∞</strong><span>Your choice</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="services">
+ <div class="container">
+  <div class="section-heading">
+   <div class="eyebrow">What we do</div>
+   <h2>Explore Our Services</h2>
+   <p>One destination for your digital and NFC business needs.</p>
+  </div>
+
+  <div class="service-grid">
+   <article class="service-card" data-service="Website Design & Development">
+    <div class="service-icon">💻</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Website Design & Development</h3>
+    <p>Business websites, e-commerce, landing pages, web applications and custom websites.</p>
+   </article>
+   <article class="service-card" data-service="Domain & Hosting Assistance">
+    <div class="service-icon">🌐</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Domain & Hosting</h3>
+    <p>Domain registration assistance, hosting setup, deployment and website maintenance.</p>
+   </article>
+   <article class="service-card" data-service="Graphic Design">
+    <div class="service-icon">🎨</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Graphic Design</h3>
+    <p>Posters, banners, advertisements, brochures, catalogues and business creatives.</p>
+   </article>
+   <article class="service-card" data-service="Digital Marketing">
+    <div class="service-icon">📈</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Digital Marketing</h3>
+    <p>Social media management, campaign planning, Meta advertising and online growth.</p>
+   </article>
+   <article class="service-card" data-service="Branding & Identity">
+    <div class="service-icon">✦</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Branding & Identity</h3>
+    <p>Logo design, visual identity, brand assets and business presentation.</p>
+   </article>
+   <article class="service-card" data-service="Business Solutions">
+    <div class="service-icon">🖥️</div><span class="service-tag">VELORA DIGITAL</span>
+    <h3>Digital Business Solutions</h3>
+    <p>Custom dashboards, business systems, QR menus, booking and enquiry solutions.</p>
+   </article>
+   <article class="service-card" data-service="NFC Business Cards">
+    <div class="service-icon">💳</div><span class="service-tag">VELORA TAP</span>
+    <h3>NFC Business Cards</h3>
+    <p>Custom NFC cards and smart digital business cards.</p>
+   </article>
+   <article class="service-card" data-service="NFC Stickers & Products">
+    <div class="service-icon">📶</div><span class="service-tag">VELORA TAP</span>
+    <h3>NFC Stickers & Products</h3>
+    <p>Custom NFC stickers, tags and smart product solutions.</p>
+   </article>
+   <article class="service-card" data-service="QR Code Solutions">
+    <div class="service-icon">▦</div><span class="service-tag">VELORA TAP</span>
+    <h3>QR Code Solutions</h3>
+    <p>QR review stands, digital menus, business profiles and smart QR experiences.</p>
+   </article>
+   <article class="service-card" data-service="Google Review Solutions">
+    <div class="service-icon">⭐</div><span class="service-tag">VELORA TAP</span>
+    <h3>Google Review Solutions</h3>
+    <p>NFC and QR-based review cards and customer review stands.</p>
+   </article>
+   <article class="service-card" data-service="Digital Business Profiles">
+    <div class="service-icon">📱</div><span class="service-tag">VELORA TAP</span>
+    <h3>Digital Business Profiles</h3>
+    <p>Share websites, contact details, WhatsApp and social profiles with one tap.</p>
+   </article>
+   <article class="service-card" data-service="Other Custom Services">
+    <div class="service-icon">✧</div><span class="service-tag">BOTH BRANDS</span>
+    <h3>Custom Requirements</h3>
+    <p>Have another idea? Tell us what you need. We will review your requirement.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section dark-section" id="how">
+ <div class="container">
+  <div class="section-heading">
+   <div class="eyebrow">Simple process</div>
+   <h2>How It Works</h2>
+   <p>Choose your service and propose your own amount.</p>
+  </div>
+  <div class="steps">
+   <div class="step"><div class="step-number">01</div><h3>Choose a Service</h3><p>Explore Velora Digital and Velora Tap services.</p></div>
+   <div class="step"><div class="step-number">02</div><h3>Tell Us Your Idea</h3><p>Explain your requirements and expected result.</p></div>
+   <div class="step"><div class="step-number">03</div><h3>Name Your Price</h3><p>Propose the amount you want to pay. There is no fixed listed price.</p></div>
+   <div class="step"><div class="step-number">04</div><h3>Let's Create</h3><p>We agree on the scope, payment and delivery before starting.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="wall">
+ <div class="container">
+  <div class="section-heading">
+   <div class="eyebrow">Our community</div>
+   <h2>The Velora Customer Wall</h2>
+   <p>Real customers. Verified payments. Published with permission.</p>
+  </div>
+  <div class="wall-controls">
+   <div><strong>Customer Contributions</strong><div class="small">Only verified and admin-published records appear here.</div></div>
+   <select id="wallSort" aria-label="Sort customers">
+    <option value="amount">Highest contribution</option>
+    <option value="recent">Latest customers</option>
+   </select>
+  </div>
+  <div id="customerWall" class="wall-grid">
+   <div class="empty-wall" style="grid-column:1/-1">
+    <div style="font-size:36px">✦</div>
+    <h3>Be part of the Velora story.</h3>
+    <p>Our verified customer wall will appear here.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section form-section" id="enquiry">
+ <div class="container">
+  <div class="section-heading">
+   <div class="eyebrow">Start your project</div>
+   <h2>Tell Us What You Need</h2>
+   <p>Choose a service and propose your own price.</p>
+  </div>
+
+  <div class="form-wrap">
+   <aside class="form-info">
+    <div class="eyebrow">Your idea matters</div>
+    <h2>Your Business.<br><span class="gold">Your Price.</span></h2>
+    <p>
+     We believe every business and every idea deserves an opportunity.
+     Tell us your requirement and the amount you would like to propose.
+    </p>
+    <div class="contact-item">☎ <strong>Phone</strong><br>+91 80885 90273</div>
+    <div class="contact-item">✉ <strong>Email</strong><br>veloradigitalco.in@gmail.com</div>
+    <div class="contact-item">◈ <strong>Brands</strong><br>Velora Digital & Velora Tap</div>
+    <div class="contact-item small">Your proposal is subject to review and mutual agreement.</div>
+   </aside>
+
+   <div class="form-content">
+    <h3>Project Enquiry Form</h3>
+    <form id="enquiryForm">
+     <div class="form-row">
+      <div class="field">
+       <label for="name">Full Name *</label>
+       <input id="name" name="name" required maxlength="100" placeholder="Your name">
+      </div>
+      <div class="field">
+       <label for="phone">Phone / WhatsApp *</label>
+       <input id="phone" name="phone" required type="tel" maxlength="20" placeholder="+91">
+      </div>
+     </div>
+     <div class="field">
+      <label for="email">Email Address</label>
+      <input id="email" name="email" type="email" placeholder="you@example.com">
+     </div>
+     <div class="form-row">
+      <div class="field">
+       <label for="brand">Choose a Brand *</label>
+       <select id="brand" name="brand" required>
+        <option value="">Select brand</option>
+        <option>Velora Digital</option>
+        <option>Velora Tap</option>
+       </select>
+      </div>
+      <div class="field">
+       <label for="service">Select Service *</label>
+       <select id="service" name="service" required>
+        <option value="">Choose service</option>
+        <option>Website Design & Development</option>
+        <option>Domain & Hosting Assistance</option>
+        <option>Graphic Design</option>
+        <option>Digital Marketing</option>
+        <option>Branding & Identity</option>
+        <option>Digital Business Solutions</option>
+        <option>NFC Business Cards</option>
+        <option>NFC Stickers & Products</option>
+        <option>QR Code Solutions</option>
+        <option>Google Review Solutions</option>
+        <option>Digital Business Profiles</option>
+        <option>Other Custom Services</option>
+       </select>
+      </div>
+     </div>
+     <div class="field">
+      <label for="amount">Your Proposed Payment Amount (₹) *</label>
+      <input id="amount" name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter any amount">
+      <div class="small">There is no fixed advertised price. You decide your proposal.</div>
+     </div>
+     <div class="field">
+      <label for="details">Describe Your Requirement *</label>
+      <textarea id="details" name="details" required maxlength="3000" placeholder="Tell us what you want us to create..."></textarea>
+     </div>
+     <div class="field">
+      <label for="timeline">Preferred Delivery Timeline</label>
+      <select id="timeline" name="timeline">
+       <option value="">Select if applicable</option>
+       <option>As soon as possible</option>
+       <option>Within one week</option>
+       <option>Within two weeks</option>
+       <option>Within one month</option>
+       <option>Flexible</option>
+      </select>
+     </div>
+     <label class="consent">
+      <input type="checkbox" required>
+      <span>I agree that Velora may contact me about this enquiry. I understand that my proposed amount is not automatically accepted and that the final scope and price must be agreed.</span>
+     </label>
+     <button class="btn btn-dark" type="submit" id="submitBtn">Submit Enquiry →</button>
+     <div class="status" id="formStatus" role="status" aria-live="polite"></div>
+     <p class="small">Submitting an enquiry does not mean that payment has been made. Do not send payment until you receive an agreed quotation and verified payment instructions.</p>
+    </form>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="container">
+  <div class="section-heading">
+   <div class="eyebrow">Questions</div>
+   <h2>Frequently Asked Questions</h2>
+  </div>
+  <div class="faq-grid">
+   <details><summary>What does Pay What You Want mean?</summary><p>You choose a Velora service and propose the amount you want to pay. Velora reviews the work required and confirms whether the proposed amount can be accepted.</p></details>
+   <details><summary>Is there a minimum price?</summary><p>There is no fixed price displayed in this campaign. You may propose your amount. Acceptance depends on the service scope and feasibility.</p></details>
+   <details><summary>Can I request a complete website?</summary><p>Yes. Website design and development are available. Domain registration, hosting, paid software and other third-party costs will be explained separately or included in an agreed quotation.</p></details>
+   <details><summary>When do I pay?</summary><p>After Velora reviews your requirement and both parties agree on the scope, amount and payment terms.</p></details>
+   <details><summary>Will my name and payment appear publicly?</summary><p>Only if you separately agree to public display. The public customer wall shows verified, approved records and does not automatically publish every enquiry.</p></details>
+   <details><summary>Can I use Velora Digital and Velora Tap together?</summary><p>Yes. You can enquire about services from either brand in one request or discuss a combined project.</p></details>
+   <details><summary>How do I contact Velora?</summary><p>Call or WhatsApp +91 80885 90273, or email veloradigitalco.in@gmail.com.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="section dark-section" id="contact">
+ <div class="container" style="text-align:center">
+  <div class="eyebrow">Let's work together</div>
+  <h2 style="font-family:'Playfair Display';font-size:clamp(32px,6vw,55px);margin:15px 0">Have an Idea?</h2>
+  <p style="color:#bbb;margin-bottom:25px">Tell us what you need. Let's create something valuable.</p>
+  <div class="hero-actions" style="justify-content:center">
+   <a class="btn btn-gold" href="https://wa.me/918088590273" target="_blank" rel="noopener">WhatsApp Velora →</a>
+   <a class="btn btn-outline" href="tel:+918088590273">Call Us</a>
+   <a class="btn btn-outline" href="mailto:veloradigitalco.in@gmail.com">Email Us</a>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="container">
+  <div class="footer-grid">
+   <div>
+    <div class="logo">VEL<span>O</span>RA<small>DIGITAL & TAP</small></div>
+    <p style="margin-top:18px;max-width:340px">
+     Digital experiences and smart business solutions.
+     Your business. Your requirements. Your choice.
+    </p>
+   </div>
+   <div><h4>Explore</h4><div class="footer-links">
+    <a href="#services">Our Services</a><a href="#how">How It Works</a>
+    <a href="#wall">Customer Wall</a><a href="#enquiry">Enquiry</a>
+   </div></div>
+   <div><h4>Contact</h4><div class="footer-links">
+    <a href="tel:+918088590273">+91 80885 90273</a>
+    <a href="mailto:veloradigitalco.in@gmail.com">Email Velora</a>
+    <a href="https://wa.me/918088590273" target="_blank" rel="noopener">WhatsApp</a>
+   </div></div>
+  </div>
+  <div class="footer-bottom">
+   <span>© <span id="year"></span> Velora Digital & Tap. All rights reserved.</span>
+   <span>Pay What You Want · Your Value. Your Choice.</span>
+  </div>
+ </div>
+</footer>
+
+<a class="floating-whatsapp" href="https://wa.me/918088590273" target="_blank" rel="noopener" aria-label="WhatsApp Velora">☏</a>
+
+<div class="modal" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+ <div class="modal-content">
+  <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+  <h2 id="privacyTitle">Privacy & Public Display</h2>
+  <p style="margin-top:15px">Your enquiry details are used to respond to your request and manage the proposed project.</p>
+  <p style="margin-top:12px">Your photograph, name and payment amount must not be published on the Velora Customer Wall without your separate permission.</p>
+  <p style="margin-top:12px">Only verified payments and admin-approved public records should be displayed. You may request correction or removal of your public display.</p>
+  <p style="margin-top:12px">Contact: +91 80885 90273 · veloradigitalco.in@gmail.com</p>
+ </div>
+</div>
+
+<script>
+/* ==============================================
+   VELORA CONFIGURATION
+   Add Supabase credentials when backend is ready.
+   Never put a service-role key in this file.
+============================================== */
+
+const VELORA_CONFIG = {
+  supabaseUrl: "YOUR_SUPABASE_PROJECT_URL",
+  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY",
+  whatsapp: "918088590273",
+  email: "veloradigitalco.in@gmail.com"
+};
+
+const hasSupabase =
+  VELORA_CONFIG.supabaseUrl.startsWith("https://") &&
+  VELORA_CONFIG.supabaseAnonKey !== "YOUR_SUPABASE_ANON_KEY" &&
+  window.supabase;
+
+let db = null;
+
+if (hasSupabase) {
+  db = window.supabase.createClient(
+    VELORA_CONFIG.supabaseUrl,
+    VELORA_CONFIG.supabaseAnonKey
+  );
+}
+
+/* Navigation */
+document.getElementById("menuBtn").addEventListener("click",()=>{
+  document.getElementById("navLinks").classList.toggle("open");
+});
+document.querySelectorAll("#navLinks a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    document.getElementById("navLinks").classList.remove("open");
+  });
+});
+
+/* Service card selection */
+document.querySelectorAll(".service-card").forEach(card=>{
+  card.addEventListener("click",()=>{
+    const service=card.dataset.service;
+    const serviceInput=document.getElementById("service");
+    serviceInput.value=service;
+    document.getElementById("enquiry").scrollIntoView({behavior:"smooth"});
+  });
+});
+
+/* Footer year */
+document.getElementById("year").textContent=new Date().getFullYear();
+
+/* Privacy modal */
+const privacyModal=document.getElementById("privacyModal");
+document.getElementById("closeModal").addEventListener("click",()=>{
+  privacyModal.classList.remove("open");
+});
+
+/* Customer wall */
+let customers=[];
+
+function formatMoney(value){
+  return new Intl.NumberFormat("en-IN",{
+    style:"currency",currency:"INR",maximumFractionDigits:2
+  }).format(Number(value)||0);
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function renderWall(){
+  const sort=document.getElementById("wallSort").value;
+  const list=[...customers];
+
+  if(sort==="amount") list.sort((a,b)=>Number(b.amount)-Number(a.amount));
+  else list.sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
+
+  const wall=document.getElementById("customerWall");
+
+  if(!list.length){
+    wall.innerHTML=`
+      <div class="empty-wall" style="grid-column:1/-1">
+       <div style="font-size:36px">✦</div>
+       <h3>Be part of the Velora story.</h3>
+       <p>Our verified customer wall will appear here.</p>
+      </div>`;
+    return;
+  }
+
+  wall.innerHTML=list.map(customer=>{
+    const image=customer.public_photo_url
+      ? `<img class="avatar" src="${escapeHTML(customer.public_photo_url)}" alt="Customer photograph" loading="lazy">`
+      : `<div class="avatar" style="display:grid;place-items:center">✦</div>`;
+
+    return `
+      <article class="customer-card">
+       <div class="customer-top">
+        ${image}
+        <div>
+         <div class="customer-name">${escapeHTML(customer.display_name)}</div>
+         <div class="customer-service">${escapeHTML(customer.service_name||"Velora customer")}</div>
+        </div>
+       </div>
+       <div class="customer-amount">${formatMoney(customer.amount)}</div>
+       <div class="customer-date">Verified contribution · ${new Date(customer.published_at).toLocaleDateString("en-IN")}</div>
+      </article>`;
+  }).join("");
+}
+
+document.getElementById("wallSort").addEventListener("change",renderWall);
+
+async function loadWall(){
+  if(!db) return;
+
+  try{
+    const {data,error}=await db
+      .from("public_contributions")
+      .select("id,display_name,amount,service_name,public_photo_url,published_at")
+      .eq("is_published",true)
+      .eq("payment_verified",true);
+
+    if(error) throw error;
+
+    customers=data||[];
+    document.getElementById("totalCustomers").textContent=customers.length;
+    const total=customers.reduce((sum,c)=>sum+Number(c.amount||0),0);
+    document.getElementById("totalPayments").textContent=formatMoney(total);
+    renderWall();
+  }catch(error){
+    console.error("Customer wall connection:",error.message);
+  }
+}
+
+/* Enquiry submission */
+document.getElementById("enquiryForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const form=event.currentTarget;
+  const button=document.getElementById("submitBtn");
+  const status=document.getElementById("formStatus");
+  const values=Object.fromEntries(new FormData(form).entries());
+
+  const amount=Number(values.amount);
+
+  if(!Number.isFinite(amount)||amount<=0){
+    status.textContent="Please enter a valid proposed amount.";
+    return;
+  }
+
+  const record={
+    customer_name:values.name.trim(),
+    phone:values.phone.trim(),
+    email:values.email.trim()||null,
+    brand:values.brand,
+    service_name:values.service,
+    proposed_amount:amount,
+    requirement:values.details.trim(),
+    preferred_timeline:values.timeline||null,
+    status:"pending"
+  };
+
+  button.disabled=true;
+  button.textContent="Submitting...";
+  status.textContent="";
+
+  try{
+    if(db){
+      const {error}=await db.from("service_requests").insert(record);
+      if(error) throw error;
+
+      status.textContent="Your enquiry has been submitted. Velora will contact you.";
+      form.reset();
+    }else{
+      const message=[
+        "VELORA PAY WHAT YOU WANT - ENQUIRY",
+        "",
+        "Name: "+record.customer_name,
+        "Phone: "+record.phone,
+        "Email: "+(record.email||"Not provided"),
+        "Brand: "+record.brand,
+        "Service: "+record.service_name,
+        "Proposed amount: "+formatMoney(record.proposed_amount),
+        "Timeline: "+(record.preferred_timeline||"Not specified"),
+        "Requirement: "+record.requirement,
+        "",
+        "Please review my enquiry."
+      ].join("\n");
+
+      const url="https://wa.me/"+VELORA_CONFIG.whatsapp+
+        "?text="+encodeURIComponent(message);
+
+      window.open(url,"_blank","noopener");
+      status.textContent="WhatsApp enquiry prepared. Please send the message in WhatsApp.";
+    }
+  }catch(error){
+    console.error(error);
+    status.textContent="Unable to submit right now. Please contact Velora directly on WhatsApp.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Submit Enquiry →";
+  }
+});
+
+/* Initial load */
+loadWall();
+
+/* Refresh public customer records periodically when connected */
+if(db){
+  setInterval(loadWall,60000);
+}
+</script>
+</body>
+</html>
